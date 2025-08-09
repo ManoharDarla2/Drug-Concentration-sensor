@@ -1,0 +1,53 @@
+<div class="row g-3">
+    <div class="col-6">
+        <div class="stat-card">
+            <div class="stat-icon bg-primary-subtle text-primary">
+                <i class="bi bi-trending-up"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">{{ "%.4f"|format(slope) }}</div>
+                <div class="stat-label">Slope</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6">
+        <div class="stat-card">
+            <div class="stat-icon bg-success-subtle text-success">
+                <i class="bi bi-intersect"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">{{ "%.4f"|format(intercept) }}</div>
+                <div class="stat-label">Intercept</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6">
+        <div class="stat-card">
+            <div class="stat-icon bg-info-subtle text-info">
+                <i class="bi bi-percent"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">{{ "%.3f"|format(r_squared) }}</div>
+                <div class="stat-label">R²</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6">
+        <div class="stat-card">
+            <div class="stat-icon bg-warning-subtle text-warning">
+                <i class="bi bi-list-ol"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">{{ total_records }}</div>
+                <div class="stat-label">Records</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-3 p-2 bg-light border-start border-primary border-3">
+    <small class="text-muted">
+        <i class="bi bi-info-circle me-1"></i>
+        Correlation: C = (I - {{ "%.4f"|format(intercept) }}) / {{ "%.4f"|format(slope) }}
+    </small>
+</div>

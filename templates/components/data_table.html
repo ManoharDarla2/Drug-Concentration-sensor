@@ -1,0 +1,113 @@
+<div class="table-responsive">
+    <table class="table table-hover table-sm">
+        <thead class="table-dark">
+            <tr>
+                <th width="15%">Time (s)</th>
+                <th width="20%">Current (mA)</th>
+                <th width="20%">Voltage (V)</th>
+                <th width="25%">Concentration (M)</th>
+                <th width="20%">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for record in data %}
+            <tr>
+                <td>{{ "%.2f"|format(record.time) }}</td>
+                <td>{{ "%.3f"|format(record.current) }}</td>
+                <td>{{ "%.3f"|format(record.voltage) }}</td>
+                <td>
+                    {% set conc = ((record.current - 0.0034) / 1.385) %}
+                    {% if conc > 0 %}
+                        <span class="badge bg-success">{{ "%.6f"|format(conc) }}</span>
+                    {% else %}
+                        <span class="badge bg-warning">0.000000</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <button class="btn btn-outline-primary btn-sm" 
+                            onclick="document.getElementById('time-input').value = '{{ record.time }}';">
+                        <i class="bi bi-arrow-right"></i> Use
+                    </button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Pagination Info and Controls -->
+<div class="d-flex justify-content-between align-items-center mt-3">
+    <div class="text-muted small">
+        Showing {{ start_record }}-{{ end_record }} of {{ total_records }} records
+    </div>
+    
+    {% if total_pages > 1 %}
+    <nav aria-label="Data pagination">
+        <ul class="pagination pagination-sm mb-0">
+            <!-- Previous button -->
+            {% if current_page > 1 %}
+            <li class="page-item">
+                <button class="page-link" 
+                        hx-get="/data-preview?page={{ current_page - 1 }}" 
+                        hx-target="#data-preview">
+                    <i class="bi bi-chevron-left"></i>
+                </button>
+            </li>
+            {% else %}
+            <li class="page-item disabled">
+                <span class="page-link"><i class="bi bi-chevron-left"></i></span>
+            </li>
+            {% endif %}
+            
+            <!-- Page numbers -->
+            {% for page_num in range(1, total_pages + 1) %}
+                {% if page_num == current_page %}
+                <li class="page-item active">
+                    <span class="page-link">{{ page_num }}</span>
+                </li>
+                {% elif page_num <= 3 or page_num > total_pages - 3 or (page_num >= current_page - 1 and page_num <= current_page + 1) %}
+                <li class="page-item">
+                    <button class="page-link" 
+                            hx-get="/data-preview?page={{ page_num }}" 
+                            hx-target="#data-preview">
+                        {{ page_num }}
+                    </button>
+                </li>
+                {% elif page_num == 4 or page_num == total_pages - 3 %}
+                <li class="page-item disabled">
+                    <span class="page-link">...</span>
+                </li>
+                {% endif %}
+            {% endfor %}
+            
+            <!-- Next button -->
+            {% if current_page < total_pages %}
+            <li class="page-item">
+                <button class="page-link" 
+                        hx-get="/data-preview?page={{ current_page + 1 }}" 
+                        hx-target="#data-preview">
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+            </li>
+            {% else %}
+            <li class="page-item disabled">
+                <span class="page-link"><i class="bi bi-chevron-right"></i></span>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+
+<script>
+    // Enable export button
+    document.getElementById('export-btn').disabled = false;
+    
+    // Trigger chart update
+    if (typeof loadCharts === 'function') {
+        loadCharts();
+    }
+    
+    // Load analysis stats
+    htmx.ajax('GET', '/analysis-stats', {target: '#analysis-stats'});
+</script>
